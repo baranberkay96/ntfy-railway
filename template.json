@@ -1,0 +1,232 @@
+{
+  "name": "ntfy 2.38 Push Notifications (Postgres)",
+  "idSeed": "ntfy 2.38 Push Notifications (Postgres) / 2026-11-30",
+  "description": "Send push notifications to phone or desktop via HTTP; private by default.",
+  "category": "Other",
+  "tags": [
+    "ntfy",
+    "push-notifications",
+    "notifications",
+    "pubsub",
+    "alerts",
+    "webhook",
+    "postgres"
+  ],
+  "image": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/ntfy.svg",
+  "upstream": {
+    "repo": "binwiederhier/ntfy",
+    "version": "2.38.3",
+    "license": "Apache-2.0 OR GPL-2.0",
+    "images": {
+      "ntfy": "binwiederhier/ntfy:v2.38.3@sha256:874299b207a9815e7a0cf551b3a094241db7604fa2d274bbd86f569154b6ea51 (pushed 2026-11-27)",
+      "postgres": "ghcr.io/railwayapp-templates/postgres-ssl:18.6@sha256:4fc833b43d2aaf6ecc9b18615f5533602b723a32d0e2efe2dae8ca0f7217c863"
+    },
+    "checked": "2026-11-30"
+  },
+  "services": {
+    "ntfy": {
+      "icon": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/ntfy.svg",
+      "source": {
+        "repo": "baranberkay96/ntfy-railway",
+        "rootDirectory": "/services/ntfy"
+      },
+      "startCommand": null,
+      "preDeployCommand": null,
+      "healthcheckPath": "/v1/health",
+      "healthcheckTimeout": 600,
+      "restartPolicyType": "ALWAYS",
+      "numReplicas": 1,
+      "cronSchedule": null,
+      "publicDomain": true,
+      "targetPort": 8080,
+      "tcpProxy": null,
+      "volume": {
+        "mountPath": "/var/lib/ntfy"
+      },
+      "variables": {
+        "PORT": {
+          "defaultValue": "8080",
+          "description": "Port ntfy listens on.",
+          "required": false
+        },
+        "NTFY_BASE_URL": {
+          "defaultValue": "https://${{RAILWAY_PUBLIC_DOMAIN}}",
+          "description": "Public URL of ntfy. Change it when you add a custom domain.",
+          "required": false
+        },
+        "NTFY_DATABASE_URL": {
+          "defaultValue": "postgres://${{Postgres.POSTGRES_USER}}:${{Postgres.POSTGRES_PASSWORD}}@${{Postgres.RAILWAY_PRIVATE_DOMAIN}}:5432/${{Postgres.POSTGRES_DB}}?sslmode=disable",
+          "description": "Postgres for messages, users, tokens and Web Push subscriptions.",
+          "required": false
+        },
+        "NTFY_AUTH_DEFAULT_ACCESS": {
+          "defaultValue": "deny-all",
+          "description": "Access for anonymous users: deny-all (private), read-only, write-only or read-write (public server).",
+          "required": false
+        },
+        "NTFY_ENABLE_LOGIN": {
+          "defaultValue": "true",
+          "description": "Show the login in the web app.",
+          "required": false
+        },
+        "NTFY_REQUIRE_LOGIN": {
+          "defaultValue": "true",
+          "description": "The web app asks for a login before showing anything.",
+          "required": false
+        },
+        "NTFY_ENABLE_SIGNUP": {
+          "defaultValue": "false",
+          "description": "true: anyone can create an account in the web app.",
+          "required": false
+        },
+        "NTFY_ADMIN_USER": {
+          "defaultValue": "admin",
+          "description": "Name of the admin user (full access to all topics).",
+          "required": false
+        },
+        "NTFY_ADMIN_PASSWORD": {
+          "defaultValue": "${{secret(24, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "Admin password (12-72 characters), applied on every start.",
+          "required": false
+        },
+        "NTFY_EXTRA_AUTH_USERS": {
+          "defaultValue": "",
+          "description": "Optional more users, comma-separated 'name:bcrypt-hash:user' (hash with 'ntfy user hash').",
+          "required": false
+        },
+        "NTFY_BEHIND_PROXY": {
+          "defaultValue": "true",
+          "description": "Take the client IP from the proxy header (Railway's edge).",
+          "required": false
+        },
+        "NTFY_PROXY_FORWARDED_HEADER": {
+          "defaultValue": "X-Real-IP",
+          "description": "Railway sets X-Real-IP to the real client IP.",
+          "required": false
+        },
+        "NTFY_UPSTREAM_BASE_URL": {
+          "defaultValue": "https://ntfy.sh",
+          "description": "Relays poll requests through ntfy.sh so the official iOS app gets instant notifications.",
+          "required": false
+        },
+        "NTFY_CACHE_DURATION": {
+          "defaultValue": "12h",
+          "description": "How long messages are kept for clients that were offline.",
+          "required": false
+        },
+        "NTFY_ATTACHMENT_TOTAL_SIZE_LIMIT": {
+          "defaultValue": "3G",
+          "description": "Total size of stored attachments (volume).",
+          "required": false
+        },
+        "NTFY_ATTACHMENT_FILE_SIZE_LIMIT": {
+          "defaultValue": "15M",
+          "description": "Maximum size of one attachment.",
+          "required": false
+        },
+        "NTFY_ATTACHMENT_EXPIRY_DURATION": {
+          "defaultValue": "3h",
+          "description": "How long attachments are kept.",
+          "required": false
+        },
+        "NTFY_WEB_PUSH_EMAIL_ADDRESS": {
+          "defaultValue": "admin@example.com",
+          "description": "Contact address sent to browser push services (Web Push keys are created automatically).",
+          "required": false
+        },
+        "NTFY_LOG_LEVEL": {
+          "defaultValue": "info",
+          "description": "Log level (trace, debug, info, warn, error).",
+          "required": false
+        },
+        "RAILWAY_DEPLOYMENT_DRAINING_SECONDS": {
+          "defaultValue": "10",
+          "description": "Grace period on redeploy.",
+          "required": false
+        }
+      }
+    },
+    "Postgres": {
+      "icon": "https://devicons.railway.app/i/postgresql.svg",
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18.6@sha256:4fc833b43d2aaf6ecc9b18615f5533602b723a32d0e2efe2dae8ca0f7217c863"
+      },
+      "startCommand": null,
+      "preDeployCommand": null,
+      "healthcheckPath": null,
+      "healthcheckTimeout": null,
+      "restartPolicyType": "ON_FAILURE",
+      "restartPolicyMaxRetries": 10,
+      "numReplicas": 1,
+      "cronSchedule": null,
+      "publicDomain": false,
+      "targetPort": null,
+      "tcpProxy": null,
+      "volume": {
+        "mountPath": "/var/lib/postgresql/data"
+      },
+      "variables": {
+        "PGDATA": {
+          "defaultValue": "/var/lib/postgresql/data/pgdata",
+          "description": "Location where the database will be initialized",
+          "required": false
+        },
+        "PGHOST": {
+          "defaultValue": "${{RAILWAY_PRIVATE_DOMAIN}}",
+          "description": "Railway Private Domain Name.",
+          "required": false
+        },
+        "PGPORT": {
+          "defaultValue": "5432",
+          "description": "Port to connect to Postgres.",
+          "required": false
+        },
+        "PGUSER": {
+          "defaultValue": "${{ POSTGRES_USER }}",
+          "description": "Required variable for Data panel",
+          "required": false
+        },
+        "PGDATABASE": {
+          "defaultValue": "${{POSTGRES_DB}}",
+          "description": "Required variable for the data panel.",
+          "required": false
+        },
+        "PGPASSWORD": {
+          "defaultValue": "${{POSTGRES_PASSWORD}}",
+          "description": "Required variable for Data panel",
+          "required": false
+        },
+        "POSTGRES_DB": {
+          "defaultValue": "railway",
+          "description": "Default database created when image is started.",
+          "required": false
+        },
+        "DATABASE_URL": {
+          "defaultValue": "postgresql://${{PGUSER}}:${{POSTGRES_PASSWORD}}@${{RAILWAY_PRIVATE_DOMAIN}}:5432/${{PGDATABASE}}",
+          "description": "Private connection URL (ntfy uses NTFY_DATABASE_URL).",
+          "required": false
+        },
+        "POSTGRES_USER": {
+          "defaultValue": "postgres",
+          "description": "User to connect to Postgres DB",
+          "required": false
+        },
+        "SSL_CERT_DAYS": {
+          "defaultValue": "820",
+          "description": "SSL certificate expiry in days.",
+          "required": false
+        },
+        "POSTGRES_PASSWORD": {
+          "defaultValue": "${{ secret(32, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ\") }}",
+          "description": "Password to connect to DB",
+          "required": false
+        },
+        "RAILWAY_DEPLOYMENT_DRAINING_SECONDS": {
+          "defaultValue": "60",
+          "description": "Allow Postgres to cleanly shut down",
+          "required": false
+        }
+      }
+    }
+  }
+}
